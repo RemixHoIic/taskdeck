@@ -18,13 +18,13 @@
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --page:#121318;--surf:#1C1E25;--text:#ECEEF3;--sub:#A3A8B6;--done:#8B90A0;--line:#2E313B;--line2:#272A33;
-  --in-border:#3A3E4A;--chev:#7D8292;--box:#7A7F8F;--disabled:#3F4350;
-  --accent:#4466FF;--acc-text:#A9B9FF;--sel:#252D4D;--sel-border:#3A4677;
-  --sec-bg:#242734;--sec-text:#D3D9F5;--sec-sub:#A2AAD0;--sec-line:#383C4D;
-  --soon-bg:#30261A;--soon:#F2B872;--soon-line:#4A3B25;--soon-row:#221D16;
-  --danger-text:#FF8F86;--danger-line:#6B2E2E;--danger-bg:#3A1F1F;--danger-deep:#FFC2BC;
-  --toast:#3A3E4A;--scrim:rgba(0,0,0,.55);
+  --page:#0D1022;--surf:#12162A;--text:#ECEEF5;--sub:#A3A9BE;--done:#8A90A8;--line:#262C45;--line2:#1E2339;
+  --in-border:#343B58;--chev:#7C8299;--box:#767D97;--disabled:#3A4060;
+  --accent:#4466FF;--acc-text:#A9B9FF;--sel:#212A52;--sel-border:#3A4677;
+  --sec-bg:#1B2038;--sec-text:#D3D9F5;--sec-sub:#A2AAD0;--sec-line:#333A58;
+  --soon-bg:#2C2418;--soon:#F2B872;--soon-line:#4A3B25;--soon-row:#1E1B20;
+  --danger-text:#FF8F86;--danger-line:#6B2E2E;--danger-bg:#3A1F25;--danger-deep:#FFC2BC;
+  --toast:#2E3552;--scrim:rgba(0,0,0,.55);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -411,7 +411,7 @@ var Store = (function () {
     var dark = Store.theme() === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#1C1E25' : '#FFFFFF');
+    if (meta) meta.setAttribute('content', dark ? '#12162A' : '#FFFFFF');
     els.themeBtn.innerHTML = dark ? ICON.sun : ICON.moon;
     els.themeBtn.setAttribute('aria-label', dark ? 'ライトモードにする' : 'ダークモードにする');
   }
