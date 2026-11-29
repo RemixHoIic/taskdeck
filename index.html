@@ -118,6 +118,16 @@ select.field{padding:0 10px}
 .confirm{margin:12px 20px 0;padding:14px;border-radius:12px;background:var(--danger-bg);border:1px solid var(--danger-line)}
 .confirm p{margin:0 0 12px;font-size:15px;color:var(--danger-deep);line-height:1.6}
 
+/* 期限 */
+.due{font-size:13px;line-height:1.4;color:var(--sub)}
+.due.soon{color:var(--soon);font-weight:500}
+.due.over{color:var(--danger-text);font-weight:700}
+.soon-head{padding:10px 16px 6px;background:var(--soon-bg);color:var(--soon);font-size:13px;font-weight:700;border-bottom:1px solid var(--soon-line)}
+.rest-head{padding:10px 16px 6px;color:var(--sub);font-size:13px;font-weight:500;border-bottom:1px solid var(--line2)}
+.soon-row .row-fg{background:var(--soon-row)}
+.alert-dot{width:8px;height:8px;border-radius:4px;background:var(--danger);flex:none}
+.badge{font-size:12px;font-weight:700;color:#fff;background:var(--danger);border-radius:10px;padding:1px 8px;flex:none}
+
 </style>
 </head>
 <body>
@@ -445,6 +455,44 @@ var Store = (function () {
   function targetOf(l) { var t = ui.target[l.id], ss = secsOf(l); return t && ss.indexOf(t) >= 0 ? t : ''; }
   function secLabel(g) { return g || '未分類'; }
 
+  /* ---- 日付 ---- */
+  var REPEAT_LABEL = { daily: '毎日', weekly: '毎週', monthly: '毎月', yearly: '毎年' };
+  function parseD(d) { var p = String(d).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtD(dt) { var m = dt.getMonth() + 1, d = dt.getDate(); return dt.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; }
+  function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function daysTo(d) { return Math.round((parseD(d) - today()) / 86400000); }
+  function validDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || ''); }
+  function isSoon(i) { return !i.completed && validDate(i.due) && daysTo(i.due) <= 30; }
+  function nextDue(d, r) {
+    var x = parseD(d), day = x.getDate();
+    if (r === 'daily') x.setDate(day + 1);
+    else if (r === 'weekly') x.setDate(day + 7);
+    else {
+      x.setDate(1);
+      if (r === 'monthly') x.setMonth(x.getMonth() + 1); else x.setFullYear(x.getFullYear() + 1);
+      x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+    }
+    return fmtD(x);
+  }
+  function dueInfo(i) {
+    if (!validDate(i.due)) return null;
+    var n = daysTo(i.due), dt = parseD(i.due), cls = '';
+    var md = (dt.getMonth() + 1) + '/' + dt.getDate() + (dt.getFullYear() !== today().getFullYear() ? '（' + dt.getFullYear() + '）' : '');
+    var label;
+    if (n < 0) { label = '期限切れ ' + md; cls = 'over'; }
+    else if (n === 0) { label = '今日'; cls = 'over'; }
+    else if (n === 1) { label = '明日'; cls = 'soon'; }
+    else if (n <= 30) { label = md + '（あと' + n + '日）'; cls = 'soon'; }
+    else label = md;
+    if (i.dueTime) label += ' ' + i.dueTime;
+    if (REPEAT_LABEL[i.repeat]) label += '・' + REPEAT_LABEL[i.repeat];
+    return { label: label, cls: cls };
+  }
+  function alertCount(l) {
+    if (kindOf(l) === 'idea') return 0;
+    return Store.itemsOf(l.id).filter(function (i) { return isSoon(i) && daysTo(i.due) <= 7; }).length;
+  }
+
   function applyTheme() {
     var dark = Store.theme() === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
@@ -473,7 +521,8 @@ var Store = (function () {
 
   function renderHeader() {
     var l = currentList();
-    els.listBtn.innerHTML = '<span>' + esc(l.name) + '</span>' + ICON.down;
+    var other = Store.task().lists.some(function (x) { return x.id !== l.id && alertCount(x) > 0; });
+    els.listBtn.innerHTML = '<span>' + esc(l.name) + '</span>' + ICON.down + (other ? '<i class="alert-dot" aria-label="ほかのリストに期限が近い項目あり"></i>' : '');
     els.listBtn.setAttribute('aria-label', 'リストを切り替える（今は' + l.name + '）');
     els.count.textContent = counts(l);
     var ss = secsOf(l), tg = targetOf(l);
@@ -482,13 +531,15 @@ var Store = (function () {
     els.input.placeholder = (ss.length ? secLabel(tg) : l.name) + ' に追加';
   }
 
-  function rowHtml(i) {
-    return '<div class="row' + (i.completed ? ' done' : '') + '" data-id="' + esc(i.id) + '">' +
+  function rowHtml(i, soon) {
+    var due = dueInfo(i);
+    return '<div class="row' + (i.completed ? ' done' : '') + (soon === true ? ' soon-row' : '') + '" data-id="' + esc(i.id) + '">' +
       '<div class="row-bg" aria-hidden="true">' + ICON.trash + '削除</div>' +
       '<div class="row-fg">' +
         '<button class="row-main" data-act="toggle" aria-pressed="' + (i.completed ? 'true' : 'false') + '">' +
           '<span class="box">' + (i.completed ? ICON.check : '') + '</span>' +
-          '<span class="ttl-wrap"><span class="ttl">' + esc(i.title) + '</span></span>' +
+          '<span class="ttl-wrap"><span class="ttl">' + esc(i.title) + '</span>' +
+            (due && !i.completed ? '<span class="due ' + due.cls + '">' + esc(due.label) + '</span>' : '') + '</span>' +
           (i.notes ? '<span class="memo-tag">メモ</span>' : '') +
         '</button>' +
         '<button class="row-more" data-act="open" aria-label="' + esc(i.title) + 'の詳細">' + ICON.chev + '</button>' +
@@ -529,7 +580,13 @@ var Store = (function () {
     } else {
       var open = its.filter(function (i) { return !i.completed; });
       var done = its.filter(function (i) { return i.completed; });
-      html = groupsHtml(l, open, open);
+      var soon = open.filter(isSoon).sort(function (a, b) { return (a.due + (a.dueTime || '')) < (b.due + (b.dueTime || '')) ? -1 : 1; });
+      var rest = open.filter(function (i) { return !isSoon(i); });
+      if (soon.length) {
+        html += '<div class="soon-head">もうすぐ期限（30日以内）</div>' + soon.map(function (i) { return rowHtml(i, true); }).join('');
+        if (rest.length || secsOf(l).length) html += '<div class="rest-head">そのほか</div>';
+      }
+      html += groupsHtml(l, rest, rest);
       if (done.length) {
         var shown = !!ui.showDone[l.id];
         html += '<button class="done-head" data-act="showdone" aria-expanded="' + shown + '">完了（' + done.length + '件）' + (shown ? '▴' : '▾') + '</button>';
@@ -562,6 +619,7 @@ var Store = (function () {
         return '<button class="list-row' + (l.id === cur.id ? ' on' : '') + '" data-act="pick" data-list="' + esc(l.id) + '">' +
           '<span class="cdot" style="background:' + esc(l.color || '#888780') + '"></span>' +
           '<span style="flex:1">' + esc(l.name) + '</span>' +
+          (alertCount(l) ? '<span class="badge">期限 ' + alertCount(l) + '</span>' : '') +
           '<span class="meta">' + KIND_LABEL[kindOf(l)] + '・' + counts(l) + '</span></button>';
       }).join('') +
       '<div style="padding:12px 20px 0"><button class="btn" style="width:100%;color:var(--accent)" data-act="sections-edit">「' + esc(cur.name) + '」の区分を編集</button></div>';
@@ -619,6 +677,13 @@ var Store = (function () {
       '<label for="dTitle">項目名</label><input class="field" id="dTitle" value="' + esc(it.title) + '" autocomplete="off">' +
       '<div class="btns"><div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0"><label for="dList">リスト</label><select class="field" id="dList">' + opts + '</select></div>' +
       '<div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0"><label for="dSec">区分</label><select class="field" id="dSec">' + secOpts(it) + '</select></div></div>' +
+      (kindOf(Store.getList(it.listId) || currentList()) !== 'idea' ?
+        '<div class="btns"><div style="flex:3;display:flex;flex-direction:column;gap:6px;min-width:0"><label for="dDue">期限</label><input class="field" type="date" id="dDue" value="' + (validDate(it.due) ? it.due : '') + '"></div>' +
+        '<div style="flex:2;display:flex;flex-direction:column;gap:6px;min-width:0"><label for="dTime">時刻（任意）</label><input class="field" type="time" id="dTime" value="' + esc(it.dueTime || '') + '"></div></div>' +
+        '<label for="dRepeat">繰り返し</label><select class="field" id="dRepeat">' +
+        [['', 'なし'], ['daily', '毎日'], ['weekly', '毎週'], ['monthly', '毎月'], ['yearly', '毎年']].map(function (o) {
+          return '<option value="' + o[0] + '"' + ((it.repeat || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select>' : '') +
       '<label for="dNotes">メモ</label><textarea class="field" id="dNotes">' + esc(it.notes) + '</textarea>' +
       '<div class="btns"><button class="btn danger" style="flex:1" data-act="delete">削除</button>' +
       '<button class="btn primary" style="flex:2" data-act="close">閉じる</button></div>' +
@@ -641,6 +706,11 @@ var Store = (function () {
     });
     notes.addEventListener('input', function () { saveResult(Store.updateItem(id, { notes: notes.value })); renderList(); });
     var sec = $('#dSec');
+    var dDue = $('#dDue'), dTime = $('#dTime'), dRep = $('#dRepeat');
+    var upd = function (patch) { saveResult(Store.updateItem(id, patch)); renderHeader(); renderList(); };
+    if (dDue) dDue.addEventListener('change', function () { upd({ due: dDue.value || null }); });
+    if (dTime) dTime.addEventListener('change', function () { upd({ dueTime: dTime.value || null }); });
+    if (dRep) dRep.addEventListener('change', function () { upd({ repeat: dRep.value || null }); });
     list.addEventListener('change', function () {
       var it = Store.getItem(id), nl = Store.getList(list.value);
       var keep = it.section && secsOf(nl).indexOf(it.section) >= 0;
@@ -682,6 +752,13 @@ var Store = (function () {
 
   function toggleItem(id) {
     var it = Store.getItem(id); if (!it) return;
+    if (!it.completed && REPEAT_LABEL[it.repeat] && validDate(it.due)) {
+      var snap = Store.snapshot(), nd = nextDue(it.due, it.repeat), p = parseD(nd);
+      saveResult(Store.updateItem(id, { due: nd }));
+      renderHeader(); renderList();
+      showToast('次回 ' + p.getFullYear() + '/' + (p.getMonth() + 1) + '/' + p.getDate() + ' に更新しました', snap);
+      return;
+    }
     saveResult(Store.setCompleted(id, !it.completed));
     renderHeader(); renderList();
   }
