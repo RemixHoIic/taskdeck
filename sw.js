@@ -2,11 +2,11 @@
 // アプリ本体（HTML/manifest/アイコン）をキャッシュし、オフラインでも起動できるようにする。
 // データ自体は localStorage に保存されるため、このSWはキャッシュ更新のみを担当する。
 
-var CACHE_NAME = "taskdeck-cache-v2";
+var CACHE_NAME = "taskdeck-cache-v3";
 var CORE_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.webmanifest"
 ];
 
 self.addEventListener("install", function(event){
