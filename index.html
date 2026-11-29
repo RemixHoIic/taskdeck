@@ -498,8 +498,14 @@ var Store = (function () {
 
   function groupsHtml(l, its, allIts) {
     var ss = secsOf(l);
-    if (!ss.length) return its.map(rowHtml).join('');
     var shopping = kindOf(l) === 'shopping';
+    if (!ss.length) {
+      if (!shopping || !allIts.length) return its.map(rowHtml).join('');
+      var alld = allIts.filter(function (i) { return i.completed; }).length;
+      return '<div class="sec-head"><span class="sec-toggle" style="cursor:default"><span class="sec-name">すべて</span><span class="sec-count">' + alld + '/' + allIts.length + '</span></span>' +
+        '<button class="sec-bulk" data-act="sec-bulk" data-i="0">' + (alld === allIts.length ? 'すべて外す' : 'すべてチェック') + '</button></div>' +
+        its.map(rowHtml).join('');
+    }
     return [''].concat(ss).map(function (g, n) {
       var gi = its.filter(function (i) { return secOf(l, i) === g; });
       var ga = allIts.filter(function (i) { return secOf(l, i) === g; });
@@ -733,7 +739,7 @@ var Store = (function () {
       });
     }));
     renderHeader(); renderList();
-    showToast(secLabel(g) + (on ? 'をすべてチェックしました' : 'をすべて外しました'), snap);
+    showToast((secsOf(l).length ? secLabel(g) + 'を' : '') + (on ? 'すべてチェックしました' : 'すべて外しました'), snap);
   }
 
   var suppressClickUntil = 0;
