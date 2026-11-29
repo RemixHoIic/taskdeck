@@ -84,6 +84,7 @@
     display:flex;flex-direction:column;
     padding:20px 14px;
     transition:margin-left .25s ease;
+    min-height:0;
   }
   .sidebar.collapsed{margin-left:-240px;}
 
@@ -150,7 +151,7 @@
     text-transform:uppercase;letter-spacing:.06em;
     margin:18px 10px 8px;
   }
-  .my-lists{flex:1;overflow-y:auto;margin:0 -2px;padding:0 2px;}
+  .my-lists{flex:1;overflow-y:auto;min-height:64px;margin:0 -2px;padding:0 2px;}
   .my-lists::-webkit-scrollbar{width:0;}
 
   .add-list-row{
@@ -484,6 +485,7 @@
     .main-title{font-size:19px;}
     .main-sub{margin-top:0;}
     .quick-nav{display:block;}
+    .mode-tabs{display:none;}
     .content-row{padding:0 16px 14px;position:relative;flex-direction:column;min-height:0;}
     .due-banner{margin:0 16px 12px;}
     .task-list-card{width:auto;flex:1;min-height:0;}
@@ -1007,7 +1009,7 @@
     ms().lists.forEach(function(l){
       var d = document.createElement("div");
       d.className = "qn-drop-item" + (ms().selectedView === l.id ? " active" : "");
-      d.innerHTML = '<span class="color-dot" style="background:'+l.color+'"></span><span>'+escapeHtml(l.name)+(l.kind==="shopping" ? " 🛒" : "")+'</span>';
+      d.innerHTML = '<span class="color-dot" style="background:'+l.color+'"></span><span>'+escapeHtml(l.name)+(l.kind==="shopping" ? " ✅" : "")+'</span>';
       d.addEventListener("click", function(){
         ms().selectedView = l.id; ms().selectedItemId = null; saveState(); closeQuickNavDropdown(); render();
       });
@@ -1055,7 +1057,7 @@
       row.className = "nav-item" + (ms().selectedView === l.id ? " active" : "");
       row.innerHTML =
         '<span class="color-dot" style="background:'+l.color+'"></span>' +
-        '<span class="nav-name">'+escapeHtml(l.name)+(l.kind==="shopping" ? " 🛒" : "")+'</span>' +
+        '<span class="nav-name">'+escapeHtml(l.name)+(l.kind==="shopping" ? " ✅" : "")+'</span>' +
         '<span class="nav-count">'+(countForView(l.id) || "")+'</span>' +
         '<button class="nav-edit-btn" title="編集・削除" aria-label="編集・削除"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>';
       row.addEventListener("click", function(){
@@ -1127,7 +1129,7 @@
       var doneCount = currentItems().filter(function(t){ return t.listId === ms().selectedView && t.completed; }).length;
       var resetRow = document.createElement("div");
       resetRow.className = "shopping-reset-row";
-      resetRow.innerHTML = '<span>🛒 買い物リスト</span><button type="button" id="shoppingResetBtn"'+(doneCount===0?" disabled":"")+'>チェックをすべて外す'+(doneCount?" ("+doneCount+")":"")+'</button>';
+      resetRow.innerHTML = '<span>✅ チェックリスト</span><button type="button" id="shoppingResetBtn"'+(doneCount===0?" disabled":"")+'>チェックをすべて外す'+(doneCount?" ("+doneCount+")":"")+'</button>';
       taskListScroll.appendChild(resetRow);
       resetRow.querySelector("#shoppingResetBtn").addEventListener("click", function(){
         currentItems().forEach(function(t){
@@ -1141,7 +1143,7 @@
       var quickAdd = document.createElement("div");
       quickAdd.className = "quick-add";
       var placeholder = c.isWeekTitle ? (c.addPlaceholder + " (今週:" + getISOWeek(new Date()) + ")") : c.addPlaceholder;
-      if(state.activeMode === "task" && isShoppingList(ms().selectedView)) placeholder = "買うものを追加";
+      if(state.activeMode === "task" && isShoppingList(ms().selectedView)) placeholder = "項目を追加";
       quickAdd.innerHTML = '<div class="plus-circle">+</div><input type="text" placeholder="'+escapeHtml(placeholder)+'" id="quickAddInput">';
       taskListScroll.appendChild(quickAdd);
       var qi = quickAdd.querySelector("input");
@@ -1186,7 +1188,7 @@
 
   function renderTaskModeList(list){
     if(isShoppingList(ms().selectedView)){
-      // 買い物リスト: チェック済みも消さずそのまま並べる（取り消し線のみ）。まとめてリセットは上のボタンで。
+      // チェックリスト: チェック済みも消さずそのまま並べる（取り消し線のみ）。まとめてリセットは上のボタンで。
       var sorted = list.slice().sort(function(a,b){ return (a.createdAt||0) - (b.createdAt||0); });
       sorted.forEach(function(t){ taskListScroll.appendChild(buildItemRow(t)); });
       return;
@@ -1724,7 +1726,7 @@
       shoppingToggleHtml =
         '<div class="shopping-toggle-row" id="shoppingToggleRow">' +
           '<div class="shopping-toggle-text">' +
-            '<div class="shopping-toggle-title">🛒 買い物リストにする</div>' +
+            '<div class="shopping-toggle-title">✅ チェックリストにする</div>' +
             '<div class="shopping-toggle-sub">チェックした項目は消えずに残り、ボタン一つで全部リセットして次回また使えます</div>' +
           '</div>' +
           '<div class="toggle' + (chosenKind === "shopping" ? " on" : "") + '" id="shoppingKindToggle"><div class="knob"></div></div>' +
