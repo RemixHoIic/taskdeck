@@ -66,9 +66,13 @@ button{cursor:pointer}
 .row-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0 0 0 16px;border:none;background:transparent;text-align:left;font-size:17px}
 .box{width:26px;height:26px;flex:none;border-radius:7px;border:2px solid var(--box);background:var(--surf);display:flex;align-items:center;justify-content:center}
 .done .box{background:var(--accent);border-color:var(--accent)}
+.box svg path{stroke-dasharray:22;stroke-dashoffset:22}
+.done .box svg path{stroke-dashoffset:0}
 .ttl-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 0}
 .ttl{line-height:1.4;word-break:break-word}
-.done .ttl{color:var(--done);text-decoration:line-through}
+.ttx{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px}
+.done .ttl{color:var(--done)}
+.done .ttx{background-size:100% 1.5px}
 .memo-tag{font-size:12px;color:var(--sub);border:1px solid var(--in-border);border-radius:4px;padding:0 5px;flex:none}
 .row-more{width:52px;flex:none;border:none;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--chev)}
 .done-head{width:100%;height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;border:none;border-bottom:1px solid var(--line2);background:var(--page);color:var(--sub);font-size:14px;font-weight:500;text-align:left}
@@ -80,14 +84,10 @@ button{cursor:pointer}
 .add-btn{width:48px;height:48px;flex:none;border-radius:24px;border:none;background:var(--accent);display:flex;align-items:center;justify-content:center}
 
 /* トースト */
-.toast{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));min-height:52px;border-radius:12px;background:var(--toast);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;font-size:15px;z-index:30}
-.toast button{height:44px;padding:0 12px;border:none;background:transparent;color:#8FA8FF;font-size:15px;font-weight:700}
+
 
 /* シート */
-.sheet-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:20}
-.scrim{flex:1;border:none;background:var(--scrim)}
-.sheet{background:var(--surf);border-radius:20px 20px 0 0;padding:8px 0 calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto}
-.grip{width:40px;height:4px;border-radius:2px;background:var(--in-border);margin:4px auto 12px}
+
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px 20px}
 .sheet-title{margin:0;font-size:13px;color:var(--sub)}
 .link-btn{height:44px;padding:0 12px;border:none;background:transparent;color:var(--accent);font-size:15px;font-weight:500}
@@ -153,6 +153,69 @@ select.field{padding:0 10px}
 .card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1px solid var(--line)}
 .card .meta{font-size:13px;color:var(--sub);line-height:1.6}
 .preview{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:var(--page);font-size:14px}
+
+/* ===== 小さな動き ===== */
+/* 押したときの反応 */
+.row-main:active,.row-more:active,.list-row:active,.done-head:active,.sec-toggle:active,.sec-bulk:active{background:var(--line2)}
+.icon-btn:active,.link-btn:active{background:var(--line2)}
+.add-btn{transition:transform .08s ease}
+.add-btn:active{transform:scale(.9)}
+.btn:active,.kind:active,.swatch:active,.sec-chip:active{transform:scale(.97)}
+/* チェック */
+.anim.done .box{animation:td-pop .2s ease}
+.anim.done .box svg path{animation:td-draw .18s ease .03s both}
+.anim.done .ttx{animation:td-strike .22s ease both}
+.ttl{transition:color .2s}
+@keyframes td-pop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes td-draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+@keyframes td-strike{from{background-size:0 1.5px}to{background-size:100% 1.5px}}
+/* 追加した項目 */
+.fresh{animation:td-in .22s ease}
+@keyframes td-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* スワイプ確定・行が縮む */
+.row-bg svg{transition:transform .15s ease}
+.row.armed .row-bg svg{transform:scale(1.35)}
+.row.collapsing{transition:height .2s ease;border-bottom-width:0}
+/* シェイク */
+.shake{animation:td-shake .35s ease}
+@keyframes td-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.add-input.shake{border-color:var(--danger-text)}
+.add-err{position:absolute;left:24px;bottom:calc(100% + 4px);font-size:12px;color:var(--danger-text);font-weight:500;opacity:0;transition:opacity .15s;pointer-events:none}
+.add-err.on{opacity:1}
+.addbar{position:relative;z-index:2}
+.field-err{margin:-4px 20px 0;font-size:12px;color:var(--danger-text);font-weight:500}
+.form .field-err{margin:-6px 0 0}
+/* トースト */
+.toast{position:absolute;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));border-radius:12px;background:var(--toast);color:#fff;font-size:15px;overflow:hidden;z-index:30;touch-action:none;
+  transform:translateY(130%);opacity:0;transition:transform .22s ease,opacity .22s ease}
+.toast.on{transform:none;opacity:1}
+.toast.dragging{transition:none}
+.toast.error{background:#5A2328}
+.toast-row{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 6px 0 14px}
+.toast-ic{display:flex;color:#8FA8FF;flex:none}
+.toast.error .toast-ic{color:#FF8F86}
+.toast-msg{flex:1;min-width:0;line-height:1.5;padding:6px 0}
+.toast button{height:44px;padding:0 12px;border:none;background:transparent;color:#8FA8FF;font-size:15px;font-weight:700;flex:none}
+.toast-bar{height:3px;background:#8FA8FF;transform-origin:left;animation:td-bar linear forwards}
+.toast-hint{font-size:11px;color:rgba(255,255,255,.65);text-align:center;padding:0 0 6px}
+@keyframes td-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* ボトムシート */
+.sheet-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:20}
+.scrim{flex:1;border:none;background:var(--scrim);opacity:0;transition:opacity .22s ease}
+.sheet{background:var(--surf);border-radius:20px 20px 0 0;padding:0 0 calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;
+  transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet-wrap.on .scrim{opacity:1}
+.sheet-wrap.on .sheet{transform:none}
+.sheet.dragging{transition:none}
+.sheet-wrap.closing{pointer-events:none}
+.grip{height:28px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;margin-bottom:4px}
+.grip i{display:block;width:40px;height:4px;border-radius:2px;background:var(--in-border)}
+/* 端末の「アニメーションを減らす」設定 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .toast,.sheet{transform:none!important;opacity:1!important}
+  .scrim{opacity:1!important}
+}
 
 </style>
 </head>
@@ -396,6 +459,9 @@ var Store = (function () {
     bin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>',
     small: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     bulb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4537E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+    ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    err: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.3"/></svg>',
     plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     logo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/><path d="M8.5 11.5l3 3L20 6"/></svg>'
   };
@@ -405,8 +471,24 @@ var Store = (function () {
 
   /* ---- 画面の状態（保存しないもの） ---- */
   var ui = { sheet: null, detailId: null, showDone: {}, toast: null, collapsed: {},
-    target: {}, secEdit: false, renaming: -1, confirmSec: -1, listEdit: false, listForm: null, listDel: null, bk: {} };
+    target: {}, secEdit: false, renaming: -1, confirmSec: -1, listEdit: false, listForm: null, listDel: null, bk: {}, anim: null, fresh: null };
   var UI_KEY = 'taskdeck_ui';
+  /* 動きを止める条件：端末の「アニメーションを減らす」設定、またはテスト用フラグ */
+  function noAnim() {
+    return !!window.TASKDECK_NO_ANIM || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function later(fn, ms) { if (noAnim()) fn(); else setTimeout(fn, ms); }
+  function nextFrame(fn) { if (noAnim() || !window.requestAnimationFrame) fn(); else requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
+  function shake(el) {
+    if (!el) return;
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
+  function collapseRow(row, cb) {
+    if (!row || noAnim()) { cb(); return; }
+    row.style.height = row.offsetHeight + 'px'; void row.offsetHeight;
+    row.classList.add('collapsing'); row.style.height = '0px';
+    setTimeout(cb, 200);
+  }
   function loadUi() {
     try { var u = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); ui.target = u.target || {}; } catch (e) {}
   }
@@ -448,6 +530,7 @@ var Store = (function () {
         '<div id="warn"></div>' +
         '<main class="main" id="main"></main>' +
         '<div class="addbar">' +
+          '<span class="add-err" id="addErr" role="alert"></span>' +
           '<button class="sec-chip" id="secChip" data-act="sections" aria-label="追加先の区分を選ぶ" hidden></button>' +
           '<label class="sr" for="addInput">項目を追加</label>' +
           '<input class="add-input" id="addInput" enterkeyhint="enter" autocomplete="off">' +
@@ -457,7 +540,7 @@ var Store = (function () {
         '<div id="sheet"></div>' +
       '</div>';
     els = { main: $('#main'), listBtn: $('#listBtn'), count: $('#count'), themeBtn: $('#themeBtn'),
-      warn: $('#warn'), chip: $('#secChip'), backupBtn: $('#backupBtn'), input: $('#addInput'), addBtn: $('#addBtn'), toast: $('#toast'), sheet: $('#sheet') };
+      warn: $('#warn'), chip: $('#secChip'), addErr: $('#addErr'), backupBtn: $('#backupBtn'), input: $('#addInput'), addBtn: $('#addBtn'), toast: $('#toast'), sheet: $('#sheet') };
 
     app.addEventListener('click', onClick);
     var editable = function (el) { return el && el.closest && el.closest('input, textarea'); };
@@ -471,6 +554,9 @@ var Store = (function () {
     // ＋を押してもキーボードを閉じない
     els.addBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     els.addBtn.addEventListener('click', addFromInput);
+    els.input.addEventListener('input', function () { els.addErr.classList.remove('on'); els.input.classList.remove('shake'); });
+    bindToastSwipe();
+    bindSheetDrag();
     bindSwipe(els.main);
   }
 
@@ -535,7 +621,7 @@ var Store = (function () {
   }
 
   function saveResult(r) {
-    if (r && !r.ok) showToast(r.error || '保存できませんでした', null);
+    if (r && !r.ok) showToast(r.error || '保存できませんでした', null, 'error');
     return r;
   }
 
@@ -578,13 +664,15 @@ var Store = (function () {
   function rowHtml(i, soon) {
     var l = Store.getList(i.listId), idea = l && kindOf(l) === 'idea';
     var due = idea ? null : dueInfo(i), done = !idea && i.completed;
-    var lead = idea ? '<span class="bulb">' + ICON.bulb + '</span>' : '<span class="box">' + (i.completed ? ICON.check : '') + '</span>';
-    return '<div class="row' + (done ? ' done' : '') + (idea && i.ideaStatus ? ' closed' : '') + (soon === true ? ' soon-row' : '') + '" data-id="' + esc(i.id) + '">' +
+    var lead = idea ? '<span class="bulb">' + ICON.bulb + '</span>' : '<span class="box">' + ICON.check + '</span>';
+    var cls = (done ? ' done' : '') + (idea && i.ideaStatus ? ' closed' : '') + (soon === true ? ' soon-row' : '') +
+      (ui.anim === i.id ? ' anim' : '') + (ui.fresh === i.id ? ' fresh' : '');
+    return '<div class="row' + cls + '" data-id="' + esc(i.id) + '">' +
       '<div class="row-bg" aria-hidden="true">' + ICON.trash + '削除</div>' +
       '<div class="row-fg">' +
         '<button class="row-main" data-act="' + (idea ? 'open' : 'toggle') + '"' + (idea ? '' : ' aria-pressed="' + (i.completed ? 'true' : 'false') + '"') + '>' +
           lead +
-          '<span class="ttl-wrap"><span class="ttl">' + esc(i.title) + '</span>' +
+          '<span class="ttl-wrap"><span class="ttl"><span class="ttx">' + esc(i.title) + '</span></span>' +
             (due && !i.completed ? '<span class="due ' + due.cls + '">' + esc(due.label) + '</span>' : '') + '</span>' +
           (idea && IDEA_TAG[i.ideaStatus] ? '<span class="tag ' + i.ideaStatus + '">' + IDEA_TAG[i.ideaStatus] + '</span>' : '') +
           (i.notes ? '<span class="memo-tag">メモ</span>' : '') +
@@ -650,21 +738,39 @@ var Store = (function () {
       }
     }
     els.main.innerHTML = html;
+    ui.anim = null; ui.fresh = null;
   }
 
+  var sheetCloseTimer = null;
   function renderSheet() {
-    if (!ui.sheet) { els.sheet.innerHTML = ''; return; }
+    var wrap = els.sheet.querySelector('.sheet-wrap');
+    if (!ui.sheet) {
+      if (!wrap || wrap.classList.contains('closing')) return;
+      wrap.classList.add('closing'); wrap.classList.remove('on');
+      clearTimeout(sheetCloseTimer);
+      if (noAnim()) { els.sheet.innerHTML = ''; return; }
+      sheetCloseTimer = setTimeout(function () { if (!ui.sheet) els.sheet.innerHTML = ''; }, 240);
+      return;
+    }
     var body = '';
     if (ui.sheet === 'lists') body = listsSheet();
     if (ui.sheet === 'sections') body = sectionsSheet();
     if (ui.sheet === 'backup') body = backupSheet();
     if (ui.sheet === 'detail') {
       var it = Store.getItem(ui.detailId);
-      if (!it) { ui.sheet = null; els.sheet.innerHTML = ''; return; }
+      if (!it) { ui.sheet = null; renderSheet(); return; }
       body = detailSheet(it);
     }
-    els.sheet.innerHTML = '<div class="sheet-wrap"><button class="scrim" data-act="close" aria-label="閉じる"></button>' +
-      '<div class="sheet" role="dialog" aria-modal="true">' + '<div class="grip"></div>' + body + '</div></div>';
+    clearTimeout(sheetCloseTimer);
+    if (wrap && !wrap.classList.contains('closing')) {
+      var sh = wrap.querySelector('.sheet');
+      sh.innerHTML = '<div class="grip" data-grip aria-hidden="true"><i></i></div>' + body;
+    } else {
+      els.sheet.innerHTML = '<div class="sheet-wrap"><button class="scrim" data-act="close" aria-label="閉じる"></button>' +
+        '<div class="sheet" role="dialog" aria-modal="true"><div class="grip" data-grip aria-hidden="true"><i></i></div>' + body + '</div></div>';
+      var nw = els.sheet.querySelector('.sheet-wrap');
+      nextFrame(function () { nw.classList.add('on'); });
+    }
     if (ui.sheet === 'detail') bindDetail();
     if (ui.sheet === 'sections') bindSections();
     if (ui.sheet === 'backup') {
@@ -687,6 +793,32 @@ var Store = (function () {
       nm.addEventListener('input', function () { ui.listForm.name = nm.value; });
     }
   }
+
+  function bindSheetDrag() {
+    var g = null;
+    els.sheet.addEventListener('pointerdown', function (e) {
+      if (!e.target.closest('[data-grip]')) return;
+      var sh = els.sheet.querySelector('.sheet'); if (!sh) return;
+      g = { y: e.clientY, sh: sh, dy: 0 };
+      sh.classList.add('dragging');
+      try { e.target.closest('[data-grip]').setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    els.sheet.addEventListener('pointermove', function (e) {
+      if (!g) return;
+      g.dy = Math.max(0, e.clientY - g.y);
+      g.sh.style.transform = 'translateY(' + g.dy + 'px)';
+    });
+    function up() {
+      if (!g) return;
+      var d = g; g = null;
+      d.sh.classList.remove('dragging');
+      if (d.dy > 70) { d.sh.style.transform = ''; closeSheet(); }
+      else d.sh.style.transform = '';
+    }
+    els.sheet.addEventListener('pointerup', up);
+    els.sheet.addEventListener('pointercancel', up);
+  }
+  function closeSheet() { ui.sheet = null; ui.detailId = null; renderSheet(); }
 
   function listsSheet() {
     var cur = currentList(), lists = Store.task().lists;
@@ -766,8 +898,9 @@ var Store = (function () {
       a.href = url; a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
       Store.markBackup(fmtD(today()));
-      ui.bk = { exported: name };
-    } catch (e) { ui.bk = { error: '書き出せませんでした。' }; }
+      ui.bk = {};
+      showToast(name + ' を保存しました', null, 'success');
+    } catch (e) { ui.bk = {}; showToast('書き出せませんでした', null, 'error'); }
     renderSheet(); renderBackupDot();
   }
 
@@ -886,25 +1019,61 @@ var Store = (function () {
   }
 
   /* ---- 元に戻す ---- */
-  function showToast(msg, snap) {
+  /* kind: 'success'（既定）/ 'info' / 'error'。エラーは自動で消さない */
+  function showToast(msg, snap, kind) {
+    kind = kind || 'success';
     if (ui.toast && ui.toast.timer) clearTimeout(ui.toast.timer);
-    ui.toast = { msg: msg, snap: snap };
-    els.toast.innerHTML = '<div class="toast" role="status"><span>' + esc(msg) + '</span>' +
-      (snap ? '<button data-act="undo">元に戻す</button>' : '') + '</div>';
-    ui.toast.timer = setTimeout(hideToast, 5000);
+    var ms = kind === 'error' ? 0 : (snap ? 5000 : kind === 'info' ? 4000 : 3000);
+    ui.toast = { msg: msg, snap: snap, kind: kind };
+    var icon = kind === 'error' ? ICON.err : kind === 'info' ? ICON.info : ICON.ok;
+    els.toast.innerHTML = '<div class="toast ' + kind + '" role="' + (kind === 'error' ? 'alert' : 'status') + '">' +
+      '<div class="toast-row"><span class="toast-ic">' + icon + '</span><span class="toast-msg">' + esc(msg) + '</span>' +
+      (snap ? '<button data-act="undo">元に戻す</button>' : '') + '</div>' +
+      (ms ? '<div class="toast-bar" style="animation-duration:' + ms + 'ms"></div>' : '<div class="toast-hint">下にスワイプで閉じる</div>') + '</div>';
+    var el = els.toast.firstChild;
+    nextFrame(function () { el.classList.add('on'); });
+    if (ms) ui.toast.timer = setTimeout(hideToast, ms);
   }
   function hideToast() {
     if (ui.toast && ui.toast.timer) clearTimeout(ui.toast.timer);
-    ui.toast = null; els.toast.innerHTML = '';
+    ui.toast = null;
+    var el = els.toast.firstChild;
+    if (!el) return;
+    el.classList.remove('on');
+    later(function () { if (!ui.toast && els.toast.firstChild === el) els.toast.innerHTML = ''; }, 220);
+  }
+  function bindToastSwipe() {
+    var t = null;
+    els.toast.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest('.toast'); if (!el || e.target.closest('button')) return;
+      t = { el: el, y: e.clientY, dy: 0 }; el.classList.add('dragging');
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    els.toast.addEventListener('pointermove', function (e) {
+      if (!t) return; t.dy = Math.max(0, e.clientY - t.y); t.el.style.transform = 'translateY(' + t.dy + 'px)';
+    });
+    function up() {
+      if (!t) return; var d = t; t = null; d.el.classList.remove('dragging');
+      d.el.style.transform = '';
+      if (d.dy > 30) hideToast();
+    }
+    els.toast.addEventListener('pointerup', up);
+    els.toast.addEventListener('pointercancel', up);
   }
 
   /* ---- 操作 ---- */
   function addFromInput() {
     var title = els.input.value.trim();
-    if (!title) return;
+    if (!title) {
+      els.addErr.textContent = '項目名を入力してください';
+      els.addErr.classList.add('on'); shake(els.input);
+      clearTimeout(ui.errTimer); ui.errTimer = setTimeout(function () { els.addErr.classList.remove('on'); }, 2000);
+      return;
+    }
     var l = currentList();
     var tg = targetOf(l);
-    saveResult(Store.addItem(l.id, title, { section: tg || null }));
+    var r = saveResult(Store.addItem(l.id, title, { section: tg || null }));
+    if (r && r.item) ui.fresh = r.item.id;
     els.input.value = '';
     renderHeader(); renderList();
     els.main.scrollTop = els.main.scrollHeight;
@@ -919,11 +1088,26 @@ var Store = (function () {
       showToast('次回 ' + p.getFullYear() + '/' + (p.getMonth() + 1) + '/' + p.getDate() + ' に更新しました', snap);
       return;
     }
-    saveResult(Store.setCompleted(id, !it.completed));
+    var checking = !it.completed;
+    saveResult(Store.setCompleted(id, checking));
+    var l = Store.getList(it.listId);
+    if (checking && kindOf(l) !== 'shopping' && !noAnim()) {
+      // 通常リスト：その場でチェックの動きを見せてから「完了」へ移す
+      var row = els.main.querySelector('.row[data-id="' + cssEsc(id) + '"]');
+      if (row) {
+        row.classList.add('done', 'anim');
+        renderHeader();
+        setTimeout(function () { collapseRow(row, function () { renderList(); }); }, 260);
+        return;
+      }
+    }
+    if (checking) ui.anim = id;
     renderHeader(); renderList();
   }
+  function cssEsc(v) { return window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'); }
 
-  function deleteItem(id) {
+  function deleteItem(id, row) {
+    if (row && !row.classList.contains('collapsing')) { collapseRow(row, function () { deleteItem(id); }); return; }
     var snap = Store.snapshot();
     saveResult(Store.removeItems(function (i) { return i.id === id; }));
     ui.sheet = null; ui.detailId = null;
@@ -931,10 +1115,18 @@ var Store = (function () {
     showToast('削除しました', snap);
   }
 
+  function fieldError(input, msg) {
+    if (!input) return;
+    var anchor = input.closest('.edit-row') || (input.parentNode.style.flexDirection === 'row' ? input.parentNode : input);
+    var e = anchor.nextElementSibling;
+    if (!e || !e.classList.contains('field-err')) { e = document.createElement('p'); e.className = 'field-err'; e.setAttribute('role', 'alert'); anchor.insertAdjacentElement('afterend', e); }
+    e.textContent = msg; shake(input); input.focus();
+  }
+
   function addSection() {
     var inp = $('#newSec'), name = inp ? inp.value.trim() : '', l = currentList(), ss = secsOf(l);
-    if (!name) return;
-    if (ss.indexOf(name) >= 0) { showToast('同じ名前の区分があります', null); return; }
+    if (!name) { fieldError(inp, '区分名を入力してください'); return; }
+    if (ss.indexOf(name) >= 0) { fieldError(inp, '同じ名前の区分があります'); return; }
     saveResult(Store.updateList(l.id, { sections: ss.concat([name]) }));
     ui.target[l.id] = name; saveUi();
     if (!ui.secEdit) ui.sheet = null;
@@ -943,7 +1135,7 @@ var Store = (function () {
   function renameSection(n, name) {
     var l = currentList(), ss = secsOf(l), from = ss[n], to = (name || '').trim();
     if (!to || to === from) { ui.renaming = -1; renderSheet(); return; }
-    if (ss.indexOf(to) >= 0) { showToast('同じ名前の区分があります', null); return; }
+    if (ss.indexOf(to) >= 0) { fieldError($('#renSec'), '同じ名前の区分があります'); return; }
     saveResult(Store.mutate(function (t) {
       t.lists = t.lists.map(function (x) { return x.id === l.id ? Object.assign({}, x, { sections: ss.map(function (g) { return g === from ? to : g; }) }) : x; });
       t.items = t.items.map(function (i) { return i.listId === l.id && i.section === from ? Object.assign({}, i, { section: to }) : i; });
@@ -987,7 +1179,7 @@ var Store = (function () {
   }
   function saveListForm() {
     var f = ui.listForm, nm = $('#lfName'), name = (nm ? nm.value : f.name).trim();
-    if (!name) { if (nm) nm.focus(); return; }
+    if (!name) { fieldError(nm, 'リスト名を入力してください'); return; }
     if (f.id) {
       saveResult(Store.updateList(f.id, { name: name, color: f.color, kind: f.kind }));
       ui.listForm = null; ui.listEdit = true; renderAll();
@@ -1068,7 +1260,7 @@ var Store = (function () {
       case 'pick':
         saveResult(Store.setSelectedView(b.getAttribute('data-list')));
         ui.sheet = null; renderAll(); els.main.scrollTop = 0; break;
-      case 'close': ui.sheet = null; ui.detailId = null; renderSheet(); break;
+      case 'close': closeSheet(); break;
       case 'delete': deleteItem(ui.detailId); break;
       case 'drop':
         var di = Store.getItem(ui.detailId);
@@ -1117,6 +1309,11 @@ var Store = (function () {
       if (st.dir !== 'h') return;
       st.dx = Math.min(0, dx);
       st.fg.style.transform = 'translateX(' + st.dx + 'px)';
+      var armed = st.dx < -st.row.offsetWidth / 3;
+      if (armed !== !!st.armed) {
+        st.armed = armed; st.row.classList.toggle('armed', armed);
+        if (armed && navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
+      }
     });
     function end() {
       if (!st) return;
@@ -1124,13 +1321,12 @@ var Store = (function () {
       if (s.dir !== 'h') return;
       suppressClickUntil = Date.now() + 350;
       s.row.classList.remove('dragging');
-      var limit = s.row.offsetWidth / 3;
-      if (s.dx < -limit) {
+      if (s.armed) {
         s.fg.style.transform = 'translateX(-100%)';
-        setTimeout(function () { deleteItem(s.row.getAttribute('data-id')); }, 150);
+        later(function () { deleteItem(s.row.getAttribute('data-id'), s.row); }, 150);
       } else {
         s.fg.style.transform = '';
-        setTimeout(function () { s.row.classList.remove('swiping'); }, 200);
+        later(function () { s.row.classList.remove('swiping', 'armed'); }, 200);
       }
     }
     root.addEventListener('pointerup', end);
